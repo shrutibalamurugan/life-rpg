@@ -121,7 +121,7 @@ const EQUIPMENT_CATALOG = [
   {id:'golden-charm',name:'Golden Charm',slot:'accessory',icon:'✨',cost:180,bonus:{RAD:2},requirements:{RAD:14},desc:'A little radiance for the Hall of Becoming.'},
 ]
 
-const QUEST_CHAINS = [
+const QUEST_CHAIN_LIBRARY = [
   {id:'first-chapter',title:'Mira’s Healing Path',villager:'Mira the Healer',icon:'📜',desc:'A gentle three-part story about learning that caring for yourself is part of becoming a stronger adventurer.',completion:'Healer’s Blessing',completeLine:'You came back to the shrine three times, and each time you chose to care for yourself. That is a kind of strength no sword can teach.',steps:[
     {title:'I · Rest at the Shrine',task:'Take 10 intentional minutes away from schoolwork.',xp:25,gold:20},
     {title:'II · Carry a Kind Thought',task:'Write down one thing you handled well today.',xp:30,gold:25},
@@ -192,6 +192,46 @@ const NPC_UNLOCKS = {
   'Selene the Chronicler': {level:14,role:'Chronicler',icon:'🪶',requirements:{library:2,INT:16}},
   'Rook the Bellkeeper': {level:18,role:'Bellkeeper',icon:'🔔',requirements:{tavern:3,SPI:15}}
 }
+const QUEST_CHAIN_SLOTS = 3
+
+// Quest chains are content, not a fixed progression track. The active quest log
+// always holds three chains, and completed chains are replaced from this pool.
+// Add more entries here as new villagers and stories are introduced.
+const QUEST_CHAIN_LIBRARY_EXTRA = [
+  {id:'garden-keeper',title:'Rowan’s Living Garden',villager:'Rowan the Gardener',icon:'🌿',desc:'Help Rowan restore a small corner of the Keep into a place worth returning to.',completion:'Garden Keeper',completeLine:'The garden is alive again. Rowan says every well-tended place becomes a promise to the future.',steps:[
+    {title:'I · Clear the Path',task:'Spend 10 minutes tidying or organizing one small space.',xp:25,gold:20},
+    {title:'II · Tend Something',task:'Care for a plant, prepare a nourishing meal, or do another small act of care.',xp:35,gold:25},
+    {title:'III · Leave It Better',task:'Improve one space so Future You will find it easier to use.',xp:45,gold:40}
+  ]},
+  {id:'innkeepers-welcome',title:'Nessa’s Open Door',villager:'Nessa the Innkeeper',icon:'🍵',desc:'Help Nessa make the Keep’s inn a place where weary adventurers can truly pause.',completion:'Hearthkeeper',completeLine:'The inn feels warmer now. Nessa says you have learned the oldest tavern magic: knowing when to pause.',steps:[
+    {title:'I · Fill the Cup',task:'Take a real hydration or meal break without studying through it.',xp:25,gold:20},
+    {title:'II · Step Away',task:'Take 15 screen-free minutes to rest.',xp:35,gold:30},
+    {title:'III · Return Refreshed',task:'End one study session at a deliberate stopping point instead of pushing past it.',xp:45,gold:40}
+  ]},
+  {id:'junipers-apothecary',title:'Juniper’s Traveling Remedies',villager:'Juniper the Apothecary',icon:'🧪',desc:'Gather the habits Juniper needs to prepare a traveling remedy kit.',completion:'Remedy Keeper',completeLine:'The remedy kit is ready for the road. Juniper reminds you that preparation is its own kind of magic.',steps:[
+    {title:'I · Gather the Ingredients',task:'Complete one small task you have been putting off.',xp:30,gold:25},
+    {title:'II · Prepare the Kit',task:'Set up the materials you will need for tomorrow’s most important task.',xp:40,gold:30},
+    {title:'III · Test the Remedy',task:'Use your prepared setup for one focused work session.',xp:50,gold:45}
+  ]},
+  {id:'ardens-long-road',title:'Arden’s Long Road',villager:'Arden the Cartwright',icon:'🛞',desc:'Help Arden prepare a wagon for a journey beyond the Keep’s familiar roads.',completion:'Roadwright',completeLine:'The wheels turn smoothly now. Arden says the road was never the hard part—the preparation was.',steps:[
+    {title:'I · Check the Wheels',task:'Spend 10 minutes organizing your schedule or task list.',xp:25,gold:20},
+    {title:'II · Load the Wagon',task:'Prepare everything you need before beginning a demanding task.',xp:35,gold:30},
+    {title:'III · Take the Road',task:'Finish one planned task without switching to something easier halfway through.',xp:50,gold:45}
+  ]},
+  {id:'selenes-margin',title:'Selene’s Missing Margin',villager:'Selene the Chronicler',icon:'🪶',desc:'A blank margin in the Keep’s history seems to be waiting for something only you can write.',completion:'Keeper of Margins',completeLine:'The missing margin is no longer empty. Selene smiles: some histories are made by noticing what everyone else overlooks.',steps:[
+    {title:'I · Find the Detail',task:'Write down one thing you learned today that you do not want to forget.',xp:25,gold:20},
+    {title:'II · Revisit the Page',task:'Review one piece of material you studied earlier this week.',xp:40,gold:30},
+    {title:'III · Write the Margin',task:'Explain one idea from memory in your own words.',xp:50,gold:45}
+  ]},
+  {id:'rooks-silent-bell',title:'Rook’s Silent Bell',villager:'Rook the Bellkeeper',icon:'🔔',desc:'Rook believes the old bell responds to consistency. Help him discover what makes it ring.',completion:'Bell Listener',completeLine:'The bell rings once, softly. Rook says it was waiting for someone patient enough to listen.',steps:[
+    {title:'I · Hear the Silence',task:'Spend 10 quiet minutes without your phone or another distraction.',xp:25,gold:20},
+    {title:'II · Keep the Watch',task:'Complete one planned task at the time you intended to do it.',xp:40,gold:30},
+    {title:'III · Ring the Bell',task:'Repeat a small habit on three separate days.',xp:55,gold:50}
+  ]}
+]
+
+const ALL_QUEST_CHAIN_LIBRARY = [...QUEST_CHAIN_LIBRARY, ...QUEST_CHAIN_LIBRARY_EXTRA]
+
 const KEEP_COUNCIL_DECISIONS=[
   {id:'scholar',icon:'📚',title:'Invest in the Scriptorium',desc:'The council sends more candles and paper to the Archive.',stat:'INT'},
   {id:'hearth',icon:'🌙',title:'Keep the Hearth Burning',desc:'The council protects time for rest and recovery.',stat:'SPI'},
@@ -819,6 +859,32 @@ export default function App() {
     ['VIT',7+(statBonus.VIT||0)+(gearBonus.VIT||0)+(townBonus.VIT||0),'Vitality',Heart],['INT',12+(statBonus.INT||0)+(gearBonus.INT||0)+(townBonus.INT||0),'Intelligence',BookOpen],['SPI',9+(statBonus.SPI||0)+(gearBonus.SPI||0)+(townBonus.SPI||0),'Spirit',Sparkles],
     ['RAD',6+(statBonus.RAD||0)+(gearBonus.RAD||0)+(townBonus.RAD||0),'Radiance',Crown],['DIS',8+(statBonus.DIS||0)+(gearBonus.DIS||0)+(townBonus.DIS||0),'Discipline',Shield]
   ],[statBonus,gearBonus,townBonus])
+  useEffect(()=>{
+    const pool=getUnlockedQuestChainLibrary(level,stats,safeTownBuildings)
+    if(!pool.length)return
+    setQuestChains(current=>{
+      const active=current.filter(c=>!c.completed)
+      const unique=[]
+      const usedVillagers=new Set()
+      active.forEach(chain=>{
+        if(unique.length<QUEST_CHAIN_SLOTS&&!usedVillagers.has(chain.villager)&&pool.some(p=>p.id===chain.id)){
+          unique.push({...chain,completed:false})
+          usedVillagers.add(chain.villager)
+        }
+      })
+      let guard=0
+      while(unique.length<QUEST_CHAIN_SLOTS&&guard<pool.length*2){
+        const candidate=pool.find(c=>!usedVillagers.has(c.villager)&&!unique.some(u=>u.id===c.id))||pool.find(c=>!usedVillagers.has(c.villager))
+        if(!candidate)break
+        unique.push({...candidate,progress:0,completed:false})
+        usedVillagers.add(candidate.villager)
+        guard++
+      }
+      if(unique.length===active.length&&unique.every((c,i)=>c.id===active[i]?.id&&c.progress===active[i]?.progress))return current
+      return unique
+    })
+  },[level,stats,safeTownBuildings])
+
   const timeHour=realmTime.getHours(); const isNight=timeHour<7||timeHour>=19; const timeLabel=isNight?'🌙 Nightfall':'☀️ Daylight'; const dayLabel=realmTime.toLocaleDateString(undefined,{weekday:'long'}).toUpperCase();
   const companionGoldBonus=companions.includes('🦊 Moss the Fox')?5:0
   const companionQuestGoldBonus=(type)=>((companions.includes('🦉 Orin’s Owl')&&(type==='rest'||type==='ritual'))||(companions.includes('🦦 Mira’s Otter')&&(type==='body'||type==='location')))?5:0
@@ -1058,10 +1124,26 @@ export default function App() {
     const chain=questChains.find(c=>c.id===chainId); if(!chain||chain.completed)return
     const step=chain.steps[chain.progress]; if(!step)return
     const nextProgress=chain.progress+1; const finished=nextProgress>=chain.steps.length
-    setQuestChains(xs=>xs.map(c=>c.id===chainId?{...c,progress:nextProgress,completed:finished}:c))
     addXp(step.xp+(finished?75:0)); setGold(g=>g+step.gold+(finished?50:0)+companionGoldBonus)
-    if(finished){setTown(t=>({...t,xp:t.xp+100}));unlockAchievement('chain-complete');notify('QUEST CHAIN COMPLETE! '+(chain.completion||'The realm remembers your deeds.')+' · +75 bonus XP · +50 gold')}
-    else notify('Quest step complete! '+step.title+' · +'+step.xp+' XP')
+    if(finished){
+      setTown(t=>({...t,xp:t.xp+100}))
+      unlockAchievement('chain-complete')
+      setQuestChains(xs=>{
+        const remaining=xs.filter(c=>c.id!==chainId&&!c.completed)
+        const activeVillagers=new Set(remaining.map(c=>c.villager))
+        const pool=getUnlockedQuestChainLibrary(level,stats,safeTownBuildings)
+        // Prefer a genuinely different villager, then an unused chain from that
+        // villager. If the pool is exhausted, cycling is allowed.
+        const candidates=pool.filter(c=>!activeVillagers.has(c.villager)&&c.villager!==chain.villager)
+        const fallback=pool.filter(c=>!activeVillagers.has(c.villager))
+        const next=(candidates.find(c=>!remaining.some(r=>r.id===c.id))||fallback.find(c=>!remaining.some(r=>r.id===c.id))||candidates[0]||fallback[0])
+        return next?[...remaining,{...next,progress:0,completed:false}].slice(0,QUEST_CHAIN_SLOTS):remaining.slice(0,QUEST_CHAIN_SLOTS)
+      })
+      notify('QUEST CHAIN COMPLETE! '+(chain.completion||'The realm remembers your deeds.')+' · +75 bonus XP · +50 gold')
+    }else{
+      setQuestChains(xs=>xs.map(c=>c.id===chainId?{...c,progress:nextProgress,completed:false}:c))
+      notify('Quest step complete! '+step.title+' · +'+step.xp+' XP')
+    }
   }
   function upgradeTown(building){
     const names={guild:'Adventurer Guild',tavern:'Moonlit Tavern',garden:'Healing Garden',library:'Grand Library'}
@@ -1485,7 +1567,7 @@ function QuestPage({quests,finishQuest,setShowQuest,villagerQuests,villagerQuest
    <div className="villager-grid">{unlocked.map(q=><VillagerQuestCard key={q.id} q={q} state={villagerQuests.completed.includes(q.id)?'completed':villagerQuests.active.includes(q.id)?'active':'available'} onClick={()=>q&&acceptVillagerQuest(q.id)} onTalk={()=>talkToNpc(q.villager)} />)}</div>
    {locked.length>0&&<div className="locked-villagers"><div className="section-head"><div><span className="eyebrow">PEOPLE YOU HAVE YET TO MEET</span><h3>Expand the Keep to find them</h3></div></div><div className="locked-villager-grid">{locked.map(([name,cfg])=><div className="locked-villager panel" key={name}><span>{cfg.icon||'?'}</span><div><b>Unknown Villager</b><small>{cfg.role} · {npcRequirementText(cfg)}</small></div><em>🔒</em></div>)}</div></div>}
   </section>
-  <section className="quest-chains-section"><div className="section-head"><div><span className="eyebrow">STORYLINES</span><h2>Quest Chains</h2><p className="muted">Help recurring characters through multi-step stories. Complete every chapter to earn a special title, bonus rewards, and a permanent place in the realm’s history.</p></div></div><div className="quest-chain-grid">{questChains.map(chain=>{const step=chain.steps[chain.progress];const done=chain.completed;return <div className={'quest-chain-card panel '+(done?'completed':'')} key={chain.id}><div className="quest-chain-head"><span className="chain-icon">{chain.icon}</span><div><b>{chain.title}</b><small>{chain.villager}</small></div><strong>{done?'✓':(chain.progress+1)+'/'+chain.steps.length}</strong></div><p>{chain.desc}</p>{done?<div className="chain-complete-line">🏆 {chain.completion}<small>{chain.completeLine}</small></div>:<div className="chain-step"><span className="eyebrow">CURRENT CHAPTER</span><h3>{step.title}</h3><p>{step.task}</p><div className="npc-reward-line">Reward: <b>+{step.xp} XP</b> · <b>+{step.gold} ◈</b></div><button className="primary" onClick={()=>completeChainStep(chain.id)}>Complete Chapter</button></div>}</div>})}</div></section>
+  <section className="quest-chains-section"><div className="section-head"><div><span className="eyebrow">STORYLINES</span><h2>Quest Chains <small className="muted">3 active</small></h2><p className="muted">Three storylines are always available. Complete one and a new chain from another unlocked villager takes its place.</p></div></div><div className="quest-chain-grid">{questChains.filter(chain=>!chain.completed).map(chain=>{const step=chain.steps[chain.progress];return <div className="quest-chain-card panel" key={chain.id}><div className="quest-chain-head"><span className="chain-icon">{chain.icon}</span><div><b>{chain.title}</b><small>{chain.villager}</small></div><strong>{(chain.progress+1)+'/'+chain.steps.length}</strong></div><p>{chain.desc}</p><div className="chain-step"><span className="eyebrow">CURRENT CHAPTER</span><h3>{step.title}</h3><p>{step.task}</p><div className="npc-reward-line">Reward: <b>+{step.xp} XP</b> · <b>+{step.gold} ◈</b></div><button className="primary" onClick={()=>completeChainStep(chain.id)}>Complete Chapter</button></div></div>})}</div></section>
   <div className="section-head"><div><span className="eyebrow">ADVENTURER'S JOURNAL</span><h2>My quests</h2><p className="muted">Your daily personal quest list. Add anything you need to get done; unfinished journal quests reset at midnight Eastern.</p></div></div><div className="quest-list full">{quests.length?quests.map(q=><Quest key={q.id} q={q} finishQuest={finishQuest}/>):<div className="empty-quest panel"><ScrollText size={20}/><span><b>Your journal is empty.</b><small>Add your first personal quest above.</small></span></div>}</div>
   {selectedNpc&&<div className="modal-backdrop" onClick={()=>setSelectedNpc(null)}><div className="modal npc-dialog" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setSelectedNpc(null)}><X/></button><span className="eyebrow">VILLAGER · ADVENTURER'S KEEP</span><h2>{selectedNpc.name}</h2><div className="npc-speech">“{selectedNpc.line}”</div>{(()=>{const q=unlocked.find(x=>x.villager===selectedNpc.name);if(!q)return <p className="npc-response">The villager smiles. “Come back tomorrow; I may have another request.”</p>;const activeQ=villagerQuests.active.includes(q.id);const doneQ=villagerQuests.completed.includes(q.id);return <div className="npc-request"><span className="eyebrow">{doneQ?'QUEST COMPLETE':activeQ?'QUEST IN PROGRESS':'NEW QUEST'}</span><h3>{q.request}</h3><p>{q.detail}</p><div className="npc-reward-line">Reward: <b>+{q.xp} XP</b> · <b>+{q.gold} ◈</b></div>{!doneQ&&!activeQ&&<button className="primary" onClick={()=>{acceptVillagerQuest(q.id);setSelectedNpc(null)}}>Accept Quest</button>}{activeQ&&<button className="primary" onClick={()=>{completeVillagerQuest(q.id);setSelectedNpc(null)}}>Mark Quest Complete</button>}{doneQ&&<><div className="npc-speech npc-complete">“{VILLAGER_COMPLETE_DIALOGUE[selectedNpc.name]||'Well done, adventurer.'}”</div><button className="ghost" onClick={()=>setSelectedNpc(null)}>Come back tomorrow</button></>}</div>})()}</div></div>}
  </div>
