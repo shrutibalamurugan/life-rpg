@@ -645,7 +645,18 @@ export default function App() {
     if(data.companions)setCompanions(data.companions)
     if(data.companionBonds)setCompanionBonds(data.companionBonds)
     if(data.companionUses)setCompanionUses(data.companionUses)
-    if(data.inventory)setInventory(data.inventory)
+    if(data.inventory)setInventory(remoteInventory=>{
+      const local=Array.isArray(remoteInventory)?remoteInventory:[]
+      const remote=Array.isArray(data.inventory)?data.inventory:[]
+      // Inventory is additive: never let a cloud refresh erase duplicate relic copies
+      // that were collected locally. Unique story items naturally remain one copy.
+      const counts=new Map()
+      local.forEach(item=>counts.set(item,(counts.get(item)||0)+1))
+      remote.forEach(item=>counts.set(item,Math.max(counts.get(item)||0,remote.filter(x=>x===item).length)))
+      const merged=[]
+      counts.forEach((count,item)=>{for(let i=0;i<count;i++)merged.push(item)})
+      return merged
+    })
     if(data.event)setEvent(data.event)
     if(data.villagerQuests)setVillagerQuests(data.villagerQuests)
     if(data.town)setTown({level:Number(data.town.level)||1,xp:Number(data.town.xp)||0,buildings:{guild:1,tavern:1,garden:0,library:0,...(data.town.buildings||{})},councilDate:data.town.councilDate||'',councilDecree:data.town.councilDecree||''})
