@@ -213,6 +213,17 @@ function getUnlockedQuestChainLibrary(level,stats,townBuildings){
   return ALL_QUEST_CHAIN_LIBRARY.filter(chain=>isNpcUnlockedForChains(chain.villager,level,stats,townBuildings))
 }
 
+function normalizeQuestChains(raw){
+  if(!Array.isArray(raw))return []
+  return raw
+    .filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&Array.isArray(c.steps)&&c.steps.length)
+    .map(c=>({
+      ...c,
+      progress:Math.max(0,Math.min(Number(c.progress)||0,c.steps.length)),
+      completed:Boolean(c.completed)
+    }))
+}
+
 // Quest chains are content, not a fixed progression track. The active quest log
 // always holds three chains, and completed chains are replaced from this pool.
 // Add more entries here as new villagers and stories are introduced.
@@ -596,7 +607,10 @@ export default function App() {
   const [event,setEvent] = useState(() => load('event', {date:'',title:'',body:'',options:[],resolved:false}))
   const [villagerQuests,setVillagerQuests] = useState(() => load('villager-quests', {date:'',active:[],completed:[]}))
   const [town,setTown] = useState(() => load('town', {level:1,xp:0,buildings:{guild:1,tavern:1,garden:0,library:0},councilDate:'',councilDecree:''}))
-  const [questChains,setQuestChains] = useState(() => load('quest-chains', ALL_QUEST_CHAIN_LIBRARY.slice(0,QUEST_CHAIN_SLOTS).map(c=>({...c,progress:0,completed:false}))))
+  const [questChains,setQuestChains] = useState(() => {
+    const saved=normalizeQuestChains(load('quest-chains', []))
+    return saved.length?saved:ALL_QUEST_CHAIN_LIBRARY.slice(0,QUEST_CHAIN_SLOTS).map(c=>({...c,progress:0,completed:false}))
+  })
   const [realmBosses,setRealmBosses] = useState(() => load('realm-bosses', REALM_BOSSES.map(b=>({...b,hp:b.maxHp,defeated:false}))))
   const [equipment,setEquipment] = useState(() => { const saved=load('equipment', {owned:[],equipped:{}}); return {owned:Array.isArray(saved?.owned)?saved.owned:[],equipped:{weapon:null,armor:null,accessory:null,...(saved?.equipped||{})}} })
   const [discoveries,setDiscoveries] = useState(() => load('exploration-reset-version',0)<EXPLORATION_RESET_VERSION ? [] : load('discoveries', []))
@@ -664,7 +678,7 @@ export default function App() {
     if(data.event)setEvent(data.event)
     if(data.villagerQuests)setVillagerQuests(data.villagerQuests)
     if(data.town)setTown({level:Number(data.town.level)||1,xp:Number(data.town.xp)||0,buildings:{guild:1,tavern:1,garden:0,library:0,...(data.town.buildings||{})},councilDate:data.town.councilDate||'',councilDecree:data.town.councilDecree||''})
-    if(Array.isArray(data.questChains))setQuestChains(data.questChains.filter(c=>c&&typeof c==='object'))
+    if(Array.isArray(data.questChains))setQuestChains(normalizeQuestChains(data.questChains))
     if(data.realmBosses)setRealmBosses(data.realmBosses)
     if(data.equipment)setEquipment({owned:Array.isArray(data.equipment.owned)?data.equipment.owned:[],equipped:{weapon:null,armor:null,accessory:null,...(data.equipment.equipped||{})}})
     if((data.explorationResetVersion||0)<EXPLORATION_RESET_VERSION){
