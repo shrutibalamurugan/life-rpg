@@ -577,7 +577,7 @@ export default function App() {
   const [event,setEvent] = useState(() => load('event', {date:'',title:'',body:'',options:[],resolved:false}))
   const [villagerQuests,setVillagerQuests] = useState(() => load('villager-quests', {date:'',active:[],completed:[]}))
   const [town,setTown] = useState(() => load('town', {level:1,xp:0,buildings:{guild:1,tavern:1,garden:0,library:0},councilDate:'',councilDecree:''}))
-  const [questChains,setQuestChains] = useState(() => load('quest-chains', QUEST_CHAINS.map(c=>({...c,progress:0,completed:false}))))
+  const [questChains,setQuestChains] = useState(() => load('quest-chains', ALL_QUEST_CHAIN_LIBRARY.slice(0,QUEST_CHAIN_SLOTS).map(c=>({...c,progress:0,completed:false}))))
   const [realmBosses,setRealmBosses] = useState(() => load('realm-bosses', REALM_BOSSES.map(b=>({...b,hp:b.maxHp,defeated:false}))))
   const [equipment,setEquipment] = useState(() => { const saved=load('equipment', {owned:[],equipped:{}}); return {owned:Array.isArray(saved?.owned)?saved.owned:[],equipped:{weapon:null,armor:null,accessory:null,...(saved?.equipped||{})}} })
   const [discoveries,setDiscoveries] = useState(() => load('exploration-reset-version',0)<EXPLORATION_RESET_VERSION ? [] : load('discoveries', []))
@@ -883,7 +883,7 @@ export default function App() {
       if(unique.length===active.length&&unique.every((c,i)=>c.id===active[i]?.id&&c.progress===active[i]?.progress))return current
       return unique
     })
-  },[level,stats,safeTownBuildings])
+  },[level,stats,safeTownBuildings,questChains])
 
   const timeHour=realmTime.getHours(); const isNight=timeHour<7||timeHour>=19; const timeLabel=isNight?'🌙 Nightfall':'☀️ Daylight'; const dayLabel=realmTime.toLocaleDateString(undefined,{weekday:'long'}).toUpperCase();
   const companionGoldBonus=companions.includes('🦊 Moss the Fox')?5:0
