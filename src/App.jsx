@@ -194,6 +194,25 @@ const NPC_UNLOCKS = {
 }
 const QUEST_CHAIN_SLOTS = 3
 
+function getNpcStatMap(stats){
+  return Object.fromEntries((Array.isArray(stats)?stats:[]).map(s=>[s?.[0],Number(s?.[1]||0)]))
+}
+function isNpcUnlockedForChains(villager,level,stats,townBuildings){
+  const cfg=NPC_UNLOCKS[villager]
+  if(!cfg)return false
+  const statMap=getNpcStatMap(stats)
+  if(Number(level||0)<Number(cfg.level||0))return false
+  return Object.entries(cfg.requirements||{}).every(([key,min])=>{
+    const buildingKeys=['guild','tavern','garden','library']
+    return buildingKeys.includes(key)
+      ? Number(townBuildings?.[key]||0)>=Number(min||0)
+      : Number(statMap[key]||0)>=Number(min||0)
+  })
+}
+function getUnlockedQuestChainLibrary(level,stats,townBuildings){
+  return ALL_QUEST_CHAIN_LIBRARY.filter(chain=>isNpcUnlockedForChains(chain.villager,level,stats,townBuildings))
+}
+
 // Quest chains are content, not a fixed progression track. The active quest log
 // always holds three chains, and completed chains are replaced from this pool.
 // Add more entries here as new villagers and stories are introduced.
