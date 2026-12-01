@@ -648,19 +648,23 @@ export default function App() {
     if(data.inventory)setInventory(remoteInventory=>{
       const local=Array.isArray(remoteInventory)?remoteInventory:[]
       const remote=Array.isArray(data.inventory)?data.inventory:[]
-      // Inventory is additive: never let a cloud refresh erase duplicate relic copies
-      // that were collected locally. Unique story items naturally remain one copy.
-      const counts=new Map()
-      local.forEach(item=>counts.set(item,(counts.get(item)||0)+1))
-      remote.forEach(item=>counts.set(item,Math.max(counts.get(item)||0,remote.filter(x=>x===item).length)))
+      // Inventory is additive: preserve the higher count for every item.
+      const localCounts=new Map(), remoteCounts=new Map()
+      local.forEach(item=>localCounts.set(item,(localCounts.get(item)||0)+1))
+      remote.forEach(item=>remoteCounts.set(item,(remoteCounts.get(item)||0)+1))
+      const keys=new Set([...localCounts.keys(),...remoteCounts.keys()])
       const merged=[]
-      counts.forEach((count,item)=>{for(let i=0;i<count;i++)merged.push(item)})
-      return merged
+      keys.forEach(item=>{
+        const count=Math.max(localCounts.get(item)||0,remoteCounts.get(item)||0)
+        for(let i=0;i<count;i++)merged.push(item)
+      })
+      const same=merged.length===local.length&&merged.every((item,i)=>item===local[i])
+      return same?remoteInventory:merged
     })
     if(data.event)setEvent(data.event)
     if(data.villagerQuests)setVillagerQuests(data.villagerQuests)
     if(data.town)setTown({level:Number(data.town.level)||1,xp:Number(data.town.xp)||0,buildings:{guild:1,tavern:1,garden:0,library:0,...(data.town.buildings||{})},councilDate:data.town.councilDate||'',councilDecree:data.town.councilDecree||''})
-    if(data.questChains)setQuestChains(data.questChains)
+    if(Array.isArray(data.questChains))setQuestChains(data.questChains.filter(c=>c&&typeof c==='object'))
     if(data.realmBosses)setRealmBosses(data.realmBosses)
     if(data.equipment)setEquipment({owned:Array.isArray(data.equipment.owned)?data.equipment.owned:[],equipped:{weapon:null,armor:null,accessory:null,...(data.equipment.equipped||{})}})
     if((data.explorationResetVersion||0)<EXPLORATION_RESET_VERSION){
