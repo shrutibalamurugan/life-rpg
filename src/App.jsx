@@ -663,7 +663,7 @@ export default function App() {
       const local=Array.isArray(remoteInventory)?remoteInventory:[]
       const remote=Array.isArray(data.inventory)?data.inventory:[]
       // Inventory is additive: preserve the higher count for every item.
-      const localCounts=new Map(), remoteCounts=new Map()
+      const localCounts=new globalThis.Map(), remoteCounts=new globalThis.Map()
       local.forEach(item=>localCounts.set(item,(localCounts.get(item)||0)+1))
       remote.forEach(item=>remoteCounts.set(item,(remoteCounts.get(item)||0)+1))
       const keys=new Set([...localCounts.keys(),...remoteCounts.keys()])
