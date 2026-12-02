@@ -616,3 +616,10 @@ nav button:hover{background:#292b31;color:#f1ead7}
 
 @media(max-width:900px){.council-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.keep-milestone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.keep-milestone-grid{grid-template-columns:1fr}.council-grid{grid-template-columns:1fr}.keep-council{padding:12px}.town-building{grid-template-columns:42px 1fr}.town-building button{grid-column:1 / -1;width:100%}}
+
+
+.sweet-wisp-card{padding:18px 20px;margin:4px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-color:#6b4e68;background:linear-gradient(145deg,#2b2230,#211b26)}
+.sweet-wisp-copy{min-width:0}.sweet-wisp-copy h2{font-family:'Press Start 2P';font-size:14px;line-height:1.5;margin:7px 0}.sweet-wisp-copy p{color:var(--muted);font-size:10px;line-height:1.5;margin:0;max-width:680px}
+.sweet-wisp-action{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 9px;min-width:190px}.sweet-wisp-action strong{font-family:'Press Start 2P';font-size:25px;color:var(--gold);grid-row:span 2}.sweet-wisp-action small{color:var(--muted);font-size:8px}.sweet-wisp-action .primary{grid-column:1/-1;margin-top:7px;justify-content:center}
+.sweet-wisp-reflection{padding:18px 20px;margin:-12px 0 24px;border-color:#8a6d86;background:linear-gradient(145deg,#302535,#211b26)}.sweet-wisp-reflection h3{font-size:12px;margin:7px 0}.sweet-wisp-reflection p{color:var(--muted);font-size:9px;line-height:1.5;margin:0 0 12px}.sweet-reason-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.sweet-reason{display:flex;align-items:center;gap:7px;text-align:left;font-size:9px;padding:9px}.sweet-reason span{font-size:16px}.sweet-skip{margin-top:8px;font-size:8px}
+@media(max-width:600px){.sweet-wisp-card{align-items:flex-start;flex-direction:column}.sweet-wisp-action{width:100%;grid-template-columns:auto 1fr}.sweet-wisp-action .primary{width:100%}.sweet-reason-grid{grid-template-columns:1fr 1fr}}
