@@ -2021,7 +2021,7 @@ function StoryPage({campaign,storyEncounter,resolveStoryChoice,setActive,village
   <section className="quest-chains-section"><div className="section-head"><div><span className="eyebrow">THE PATH YOU HAVE CHOSEN</span><h2>Campaign journal</h2></div></div>
    {choices.length?choices.map((entry,i)=><div className="panel chain-step" key={entry.date+'-'+i}><span className="eyebrow">{entry.date} · {entry.title}</span><h3>{entry.choice}</h3></div>):<div className="panel quest-chain-card"><p>Your first decision is waiting in the Starlit Grove.</p></div>}
   </section>
-  <div className="map-tip panel"><Compass size={17}/><span><b>Campaign rule:</b> choices can open different clues and relationships, but no single decision permanently blocks the main story.</span></div>
+  <div className="map-tip panel"><Compass size={17}/><span><b>Campaign rule:</b> your choices change relationships, evidence, future scenes, and which clues become available. The main mystery can continue, but the route you take can permanently change what you learn and who stands with you.</span></div>
  </div>
 }
 
