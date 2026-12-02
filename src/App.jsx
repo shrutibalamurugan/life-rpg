@@ -516,8 +516,78 @@ function getCampaignScene(campaign){
     ]
   }
 
+  // Chapter 4 is the first major branching point. Earlier choices establish
+  // what kind of investigation the player is most likely to pursue.
+  if(flags.has('horizon-signal-seen')&&!flags.has('atlas-path-chosen'))return {
+    id:'three-ways',title:'Three Roads, One Signal',chapter:4,
+    body:'The signal has stopped. In the silence, three explanations remain possible. Lyra thinks the answer is tied to the people who were erased from the Atlas. The Keeper’s records suggest the answer may lie in what the Atlas was designed to prevent. And beneath both theories is a third possibility: that the Atlas is reacting to the choices being made around it. No one can prove which is true.',
+    choices:[
+      {label:'Follow Lyra’s lead and search for the missing memories',flags:['atlas-path-chosen','path-lyra','lyra-investigation'],relationship:3,reputation:1,reward:{xp:105,gold:55,item:'🌙 Memory Thread'},chapter:4,epilogue:'Lyra is relieved—and then unsettled. The signal has begun responding to her memories, as though something has been waiting for her to remember the right thing.'},
+      {label:'Follow the Keeper’s records and investigate the old safeguards',flags:['atlas-path-chosen','path-keeper','keeper-investigation'],relationship:1,reputation:3,reward:{xp:105,gold:55,item:'🔐 Keeper’s Cipher'},chapter:4,epilogue:'The old records reveal a warning the Keeper never told you: some roads were not erased to hide them. They were erased to keep something from following them back.'},
+      {label:'Ignore both theories and test what the Atlas reacts to',flags:['atlas-path-chosen','path-independent','atlas-experiment'],relationship:2,reputation:2,reward:{xp:105,gold:55,item:'🪞 Reaction Shard'},chapter:4,epilogue:'You stop asking what the Atlas wants you to believe. Instead, you watch what changes when you make a choice. For the first time, the Atlas seems to notice that you are watching it.'}
+    ]
+  }
+
+  if(flags.has('atlas-path-chosen')&&!flags.has('path-consequence-seen')){
+    if(flags.has('path-lyra'))return {
+      id:'path-consequence-lyra',title:'A Memory That Should Not Be There',chapter:4,
+      body:'Lyra leads you into a quiet chamber beneath the silent city. The walls are covered in memories—not histories, but moments someone deliberately tried to remove. One belongs to Lyra. She insists she has never seen it before. In it, she is standing beside the Keeper on the night the Atlas first shattered.',
+      choices:[
+        {label:'Ask Lyra to face the memory with you',flags:['path-consequence-seen','lyra-memory-confronted'],relationship:4,reputation:1,reward:{xp:120,gold:60,item:'🧠 Recovered Memory'},chapter:4,epilogue:'Lyra remembers one sentence: “If I forget this, do not let the Atlas make the choice for me.” She looks frightened by how familiar the words feel.'},
+        {label:'Record the memory before asking Lyra about it',flags:['path-consequence-seen','lyra-memory-recorded'],relationship:2,reputation:3,reward:{xp:120,gold:60,item:'📜 Memory Record'},chapter:4,epilogue:'You preserve the evidence first. Lyra thanks you—but later, she quietly asks whether you trust the memory more than you trust her.'}
+      ]
+    }
+    if(flags.has('path-keeper'))return {
+      id:'path-consequence-keeper',title:'The Safeguard Beneath the City',chapter:4,
+      body:'The Keeper’s cipher opens a sealed chamber beneath the city. Inside is a warning written by someone who expected the Atlas to be used against itself. The final line has been scratched away, leaving only one word: FOLLOWED.',
+      choices:[
+        {label:'Restore the missing warning',flags:['path-consequence-seen','keeper-warning-restored'],relationship:2,reputation:4,reward:{xp:120,gold:60,item:'🔐 Restored Warning'},chapter:4,epilogue:'The restored line reads: “A road remembered by the Atlas can be followed by the thing that remembers it.” Lyra goes very quiet.'},
+        {label:'Leave the warning incomplete and preserve the evidence',flags:['path-consequence-seen','keeper-warning-preserved'],relationship:1,reputation:5,reward:{xp:120,gold:60,item:'🧾 Sealed Safeguard'},chapter:4,epilogue:'You refuse to risk activating whatever the warning describes. The choice keeps the mystery alive—and may have kept something else from finding you.'}
+      ]
+    }
+    return {
+      id:'path-consequence-independent',title:'The Atlas Watches Back',chapter:4,
+      body:'You repeat a small experiment: make a choice, watch the ink, then make the opposite choice in a separate blank margin. The Atlas reacts differently each time. It is not merely recording what you do. Something inside it is paying attention.',
+      choices:[
+        {label:'Push the experiment further',flags:['path-consequence-seen','atlas-reaction-tested'],relationship:2,reputation:1,reward:{xp:120,gold:65,item:'🪞 Reactive Fragment'},chapter:4,epilogue:'The ink moves before you touch the page. For one impossible moment, it draws a road toward you.'},
+        {label:'Stop before the Atlas can learn more about you',flags:['path-consequence-seen','atlas-reaction-contained'],relationship:3,reputation:4,reward:{xp:120,gold:60,item:'🛡️ Quieting Seal'},chapter:4,epilogue:'The Atlas goes still. You cannot tell whether you protected yourself—or interrupted something that was about to reveal itself.'}
+      ]
+    }
+  }
+
   const extendedScene=EXTENDED_ATLAS_SCENES.find(scene=>!flags.has(scene.complete));
-  if(extendedScene)return {...extendedScene,choices:extendedScene.choices.map(choice=>({...choice,flags:[...(choice.flags||[]),extendedScene.complete]}))}
+  if(extendedScene){
+    let scene={...extendedScene};
+    // Later scenes reveal different evidence depending on the route chosen.
+    if(scene.id==='city-without-roads'){
+      if(flags.has('path-lyra'))scene.body='The signal leads to a city drawn on the Atlas but absent from every ordinary map. Its gates are open. Its streets are empty. Lyra recognizes the symbol on every doorway and cannot explain how. “I have seen this in a dream,” she says. “But I was never here.”';
+      else if(flags.has('path-keeper'))scene.body='The signal leads to a city drawn on the Atlas but absent from every ordinary map. Its gates are open. Its streets are empty. The Keeper’s cipher reacts to every doorway, revealing a second symbol beneath the erased road—the mark of an old safeguard.';
+      else scene.body='The signal leads to a city drawn on the Atlas but absent from every ordinary map. Its gates are open. Its streets are empty. When you step closer, the ink on your fragment changes before you make a choice, as though the Atlas is trying to anticipate you.';
+    }
+    if(scene.id==='empty-council'){
+      const extra=flags.has('path-lyra')
+        ? {label:'Ask the council to help Lyra recover what she remembers',flags:['council-lyra'],relationship:4,reputation:2,reward:{xp:105,gold:60,item:'🕯️ Memory Council Seal'},chapter:4,epilogue:'Several travelers recognize pieces of Lyra’s memory from their own journals. For the first time, her past is no longer something only she can carry.'}
+        : flags.has('path-keeper')
+        ? {label:'Ask the council to protect the Keeper’s forbidden records',flags:['council-records'],relationship:1,reputation:5,reward:{xp:105,gold:60,item:'🔒 Safeguard Charter'},chapter:4,epilogue:'The council agrees to protect the records—but one chair remains empty, and you cannot stop wondering who it was meant for.'}
+        : {label:'Ask the council whether the Atlas is changing because of you',flags:['council-atlas'],relationship:3,reputation:3,reward:{xp:105,gold:60,item:'🪞 Council Mirror'},chapter:4,epilogue:'No one answers immediately. Then every candle in the chamber bends toward the Atlas.'};
+      scene.choices=[...scene.choices,extra];
+    }
+    if(scene.id==='under-city'){
+      if(flags.has('path-lyra'))scene.body='Beneath the council chamber you find the erased road. It descends into a tunnel lined with memories that should belong to Lyra. Some are beautiful. Some are warnings. One shows her standing beside the Keeper on the night the Atlas shattered.';
+      else if(flags.has('path-keeper'))scene.body='Beneath the council chamber you find the erased road. It descends into a tunnel lined with maps of places that no longer exist. Every few steps, the Keeper’s cipher reveals another sealed doorway—each one marked as something that must never be reopened.';
+      else scene.body='Beneath the council chamber you find the erased road. It descends into a tunnel lined with maps of places that no longer exist. The ink shifts whenever you hesitate, as though the road is waiting to see which decision you make.';
+    }
+    if(scene.id==='false-ending'){
+      const route=flags.has('path-lyra')?'Lyra’s memories':flags.has('path-keeper')?'the Keeper’s safeguards':'your choices';
+      scene.body='At the bottom of the archive you find a page labeled THE END. '+route+' are referenced in the margin. Lyra laughs. “That is either very dramatic—or very suspicious.” The page is already erasing itself.';
+    }
+    if(scene.id==='last-map'){
+      const route=flags.has('path-lyra')?'a second figure standing beside Lyra':flags.has('path-keeper')?'a sealed road marked with the Keeper’s warning':'a road that appears only after you choose';
+      scene.body='The Atlas reveals what looks like its final map. It shows every road you restored—and one blank circle at the center. Around it is '+route+'. Lyra says the circle is not a place. It is a question.';
+    }
+    scene.choices=scene.choices.map(choice=>({...choice,flags:[...(choice.flags||[]),scene.complete]}));
+    return scene;
+  }
 
   return null
 }
