@@ -599,6 +599,7 @@ export default function App() {
   const [workoutDraft,setWorkoutDraft] = useState({name:'',sets:3,reps:10,weight:0})
   const [showWorkoutForm,setShowWorkoutForm] = useState(false)
   const [daily,setDaily] = useState(() => load('daily', {date:'',completed:[],bonusClaimed:false}))
+  const [sweetTreatState,setSweetTreatState] = useState(() => load('sweet-treat-state', {date:'',count:0,logs:[]}))
   const [achievements,setAchievements] = useState(() => load('achievements', []))
   const [companions,setCompanions] = useState(() => load('companions', []))
   const [companionBonds,setCompanionBonds] = useState(() => load('companion-bonds', {}))
@@ -655,6 +656,7 @@ export default function App() {
     if(data.astralState)setAstralState(data.astralState)
     if(data.workouts)setWorkouts(data.workouts)
     if(data.daily)setDaily(data.daily)
+    if(data.sweetTreatState)setSweetTreatState(data.sweetTreatState)
     if(data.achievements)setAchievements(data.achievements)
     if(data.companions)setCompanions(data.companions)
     if(data.companionBonds)setCompanionBonds(data.companionBonds)
@@ -709,7 +711,7 @@ export default function App() {
   },[session?.user?.id])
 
   const xp=heroProgress.xp, level=heroProgress.level
-  const cloudData={version:4,quests,journalDate,xp:heroProgress.xp,heroXp:heroProgress.xp,heroLevel:heroProgress.level,gold,customRewards,routine,routineDate,grades,studySessions,studyWeekClaims,module,boss,character,statBonus,statGrowth,statProgress,radianceState,astralState,workouts,daily,achievements,companions,companionBonds,companionUses,inventory,event,villagerQuests,town,questChains,realmBosses,equipment,discoveries,exploredAreas,locationProgress,explorationResetVersion:EXPLORATION_RESET_VERSION,campaign,storyEncounter,weightJourney}
+  const cloudData={version:4,quests,journalDate,xp:heroProgress.xp,heroXp:heroProgress.xp,heroLevel:heroProgress.level,gold,customRewards,routine,routineDate,grades,studySessions,studyWeekClaims,module,boss,character,statBonus,statGrowth,statProgress,radianceState,astralState,workouts,daily,sweetTreatState,achievements,companions,companionBonds,companionUses,inventory,event,villagerQuests,town,questChains,realmBosses,equipment,discoveries,exploredAreas,locationProgress,explorationResetVersion:EXPLORATION_RESET_VERSION,campaign,storyEncounter,weightJourney}
 
   useEffect(()=>{
     if(!session||!cloudHydrated)return
@@ -719,7 +721,7 @@ export default function App() {
       if(error)console.error('Cloud save failed',error)
     },400)
     return ()=>clearTimeout(saveTimerRef.current)
-  },[session?.user?.id,cloudHydrated,quests,journalDate,xp,level,gold,customRewards,routine,routineDate,grades,studySessions,studyWeekClaims,module,boss,character,statBonus,statGrowth,radianceState,astralState,workouts,daily,achievements,companions,companionBonds,companionUses,inventory,event,villagerQuests,town,questChains,realmBosses,equipment,discoveries,exploredAreas,locationProgress,campaign,storyEncounter,weightJourney])
+  },[session?.user?.id,cloudHydrated,quests,journalDate,xp,level,gold,customRewards,routine,routineDate,grades,studySessions,studyWeekClaims,module,boss,character,statBonus,statGrowth,radianceState,astralState,workouts,daily,sweetTreatState,achievements,companions,companionBonds,companionUses,inventory,event,villagerQuests,town,questChains,realmBosses,equipment,discoveries,exploredAreas,locationProgress,campaign,storyEncounter,weightJourney])
 
   useEffect(()=>{
     if(!session)return
@@ -751,6 +753,7 @@ export default function App() {
   useEffect(()=>localStorage.setItem('life-rpg-workouts',JSON.stringify(workouts)),[workouts])
   useEffect(()=>localStorage.setItem('life-rpg-weight-journey',JSON.stringify(weightJourney)),[weightJourney])
   useEffect(()=>localStorage.setItem('life-rpg-daily',JSON.stringify(daily)),[daily])
+  useEffect(()=>localStorage.setItem('life-rpg-sweet-treat-state',JSON.stringify(sweetTreatState)),[sweetTreatState])
   useEffect(()=>localStorage.setItem('life-rpg-achievements',JSON.stringify(achievements)),[achievements])
   useEffect(()=>localStorage.setItem('life-rpg-companions',JSON.stringify(companions)),[companions])
   useEffect(()=>localStorage.setItem('life-rpg-companion-bonds',JSON.stringify(companionBonds)),[companionBonds])
@@ -789,6 +792,7 @@ export default function App() {
       const today=getESTDateKey()
       if(journalDate!==today){setJournalDate(today)}
       if(daily.date!==today)setDaily(x=>({...x,date:today,completed:[],bonusClaimed:false}))
+      if(sweetTreatState.date!==today)setSweetTreatState({date:today,count:0,logs:[]})
       if(villagerQuests.date!==today)setVillagerQuests({date:today,active:[],completed:[]})
       if(statGrowth.date!==today)setStatGrowth({date:today,earned:{}})
       if(radianceState.date!==today)setRadianceState({date:today,completed:[]})
@@ -797,7 +801,7 @@ export default function App() {
     resetDailyAtEST()
     const timer=setInterval(resetDailyAtEST,30000)
     return()=>clearInterval(timer)
-  },[journalDate,daily.date,villagerQuests.date,statGrowth.date,radianceState.date,astralState.date])
+  },[journalDate,daily.date,villagerQuests.date,statGrowth.date,radianceState.date,astralState.date,sweetTreatState.date])
   useEffect(()=>{
     const d=new Date()
     const currentDate=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
@@ -950,6 +954,16 @@ export default function App() {
     notify((COMPANION_INFO[id]?.name||'Companion')+' used its special ability!')
   }
   const completed=quests.filter(q=>q.done).length
+  const logSweetTreat=(nextCount=null,reason='')=>{
+    const today=getESTDateKey()
+    setSweetTreatState(current=>{
+      const base=current?.date===today?current:{date:today,count:0,logs:[]}
+      const count=nextCount===null?Number(base.count||0)+1:Math.max(Number(base.count||0),Number(nextCount||0))
+      const logs=[...(Array.isArray(base.logs)?base.logs:[])]
+      if(reason||count>Number(base.count||0))logs.push({at:new Date().toISOString(),reason:reason||'logged'})
+      return {date:today,count,logs}
+    })
+  }
   const todayKey=getESTDateKey()
   const dailyQuests=[
     {id:'study',title:'Enter the Grand Archive',subtitle:'Complete a focused study block',xp:35,gold:10,icon:'📜',stat:'INT'},
@@ -1543,7 +1557,7 @@ export default function App() {
         <div className="top-actions"><div className="cloud-status"><Cloud size={13}/> <span>Cloud save</span></div><div className="currency">◈ <b>{gold}</b></div><div className="level-pill"><span>LVL</span><b>{level}</b></div><button className="signout-button" onClick={()=>supabase.auth.signOut()} title="Sign out"><LogOut size={14}/></button></div>
       </header>
 
-      {active==='dashboard'&&<Dashboard quests={quests} stats={stats} xp={xp} gold={gold} progress={progress} completed={completed} finishQuest={finishQuest} setShowQuest={setShowQuest} worlds={WORLDS} setActive={setActive} dailyQuests={dailyQuests} daily={daily} dailyDone={dailyDone} completeDaily={completeDaily}/>}
+      {active==='dashboard'&&<Dashboard quests={quests} stats={stats} xp={xp} gold={gold} progress={progress} completed={completed} finishQuest={finishQuest} setShowQuest={setShowQuest} worlds={WORLDS} setActive={setActive} dailyQuests={dailyQuests} daily={daily} dailyDone={dailyDone} completeDaily={completeDaily} sweetTreatState={sweetTreatState} logSweetTreat={logSweetTreat}/>}
       {active==='quests'&&<QuestPage quests={quests} finishQuest={finishQuest} setShowQuest={setShowQuest} villagerQuests={villagerQuests} villagerQuestList={VILLAGER_QUESTS} acceptVillagerQuest={acceptVillagerQuest} completeVillagerQuest={completeVillagerQuest} townLevel={safeTownLevel} townBuildings={safeTownBuildings} stats={stats} talkToNpc={talkToNpc} selectedNpc={selectedNpc} setSelectedNpc={setSelectedNpc} gold={gold} questChains={questChains} completeChainStep={completeChainStep}/>}
       {active==='planner'&&<RoutinePage routine={routine} toggleRoutine={toggleRoutine} openRoutineEditor={openRoutineEditor} openRoutineCreator={openRoutineCreator}/>}
       {active==='story'&&<StoryPage campaign={campaign} storyEncounter={storyEncounter} resolveStoryChoice={resolveStoryChoice} setActive={setActive}/>}
@@ -1562,11 +1576,23 @@ export default function App() {
   </div>
 }
 
-function Dashboard({quests,stats,xp,gold,progress,completed,finishQuest,setShowQuest,worlds,setActive,dailyQuests,daily,dailyDone,completeDaily}){
-
+function Dashboard({quests,stats,xp,gold,progress,completed,finishQuest,setShowQuest,worlds,setActive,dailyQuests,daily,dailyDone,completeDaily,sweetTreatState,logSweetTreat}){
+ const [reflection,setReflection]=useState(null)
+ const count=Number(sweetTreatState?.count||0)
+ const logTreat=()=>{
+   const nextCount=count+1
+   logSweetTreat(nextCount)
+   if(nextCount>=2)setReflection({count:nextCount})
+ }
+ const chooseReflection=reason=>{logSweetTreat(count,reason);setReflection(null)}
  return <div className="content">
   <section className="daily-adventure panel"><div><span className="eyebrow">TODAY'S ADVENTURE</span><h2>The Wandering Mage's Journey</h2><p>Complete real-life quests to earn XP, gold, discoveries, and level up.</p></div><div className="daily-progress"><b>{dailyDone}/{dailyQuests.length}</b><span>quests complete</span><div className="xp-bar"><i style={{width:(dailyDone/dailyQuests.length*100)+'%'}}/></div></div></section>
   <section className="daily-quests"><div className="section-head"><div><span className="eyebrow">QUESTBOARD</span><h2>Today's adventure</h2></div><span className="muted">Full clear = bonus XP</span></div><div className="daily-grid">{dailyQuests.map(q=>{const done=daily.completed.includes(q.id);return <button key={q.id} className={'daily-quest panel '+(done?'done':'')} onClick={()=>!done&&completeDaily(q.id)} disabled={done}><span className="daily-icon">{done?<Check size={18}/>:q.icon}</span><span><b>{q.title}</b><small>{done?'Completed · returns at midnight':q.subtitle}</small></span><strong>{done?'✓': '+'+q.xp}</strong></button>})}</div></section>
+  <section className="sweet-wisp-card panel">
+    <div className="sweet-wisp-copy"><span className="eyebrow">AWARENESS LEDGER</span><h2>🍬 The Sweet Wisp</h2><p>{count===0?'A small wisp waits by the campfire. If you choose a sweet today, let the button be your moment to notice it.':count===1?'The wisp is quiet. One sweet has been logged today.':'The wisp has returned '+count+' times today. You do not have to resist it—just notice what is pulling you.'}</p></div>
+    <div className="sweet-wisp-action"><strong>{count}</strong><small>treat{count===1?'':'s'} logged today</small><button className="primary" onClick={logTreat}>🍬 Log Sweet Treat</button></div>
+  </section>
+  {reflection&&<section className="sweet-wisp-reflection panel"><div><span className="eyebrow">THE WISP RETURNS</span><h3>Before the next treat, pause for a moment.</h3><p>What is this moment actually asking for? You can still have the treat either way.</p></div><div className="sweet-reason-grid">{[['hungry','🍽️','I’m actually hungry'],['craving','🍬','I really want something sweet'],['break','🌿','I need a study break'],['tired','🌙','I’m tired or drained'],['habit','🔁','It’s automatic / habitual'],['unsure','❔','I’m not sure']].map(([id,icon,label])=><button key={id} className="ghost sweet-reason" onClick={()=>chooseReflection(id)}><span>{icon}</span>{label}</button>)}</div><button className="ghost sweet-skip" onClick={()=>{logSweetTreat(count,'logged-without-reflection');setReflection(null)}}>Log it and keep going</button></section>}
   <section className="quick-grid camp-shortcuts">
     <Quick icon={CalendarDays} title="Routine" value="Manage your daily rituals" onClick={()=>setActive('planner')}/>
     <Quick icon={BookOpen} title="Chronicle" value="Continue the Shattered Atlas" onClick={()=>setActive('story')}/>
